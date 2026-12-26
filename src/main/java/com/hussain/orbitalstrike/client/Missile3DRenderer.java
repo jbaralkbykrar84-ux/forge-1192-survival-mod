@@ -32,7 +32,7 @@ public class Missile3DRenderer extends EntityRenderer<MissileEntity> {
         ps.mulPose(Vector3f.XP.rotationDegrees(90.0f - entity.getXRot()));
         ps.scale(scale, scale, scale);
 
-        ResourceLocation tex = ResourceLocation.fromNamespaceAndPath(OrbitalStrikeMod.MOD_ID, "textures/item/missile_" + id + ".png");
+        ResourceLocation tex = new ResourceLocation(OrbitalStrikeMod.MOD_ID, "textures/item/missile_" + id + ".png");
         VertexConsumer vc = buf.getBuffer(RenderType.entitySolid(tex));
         Matrix4f m = ps.last().pose();
 
@@ -69,6 +69,6 @@ public class Missile3DRenderer extends EntityRenderer<MissileEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(MissileEntity e) {
-        return ResourceLocation.fromNamespaceAndPath(OrbitalStrikeMod.MOD_ID, "textures/item/missile_" + e.getMissileTypeId() + ".png");
+        return new ResourceLocation(OrbitalStrikeMod.MOD_ID, "textures/item/missile_" + e.getMissileTypeId() + ".png");
     }
 }

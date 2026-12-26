@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 public class ModNetwork {
     private static final String PROTOCOL = "1";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-        ResourceLocation.fromNamespaceAndPath(OrbitalStrikeMod.MOD_ID, "main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals
+        new ResourceLocation(OrbitalStrikeMod.MOD_ID, "main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals
     );
     public static void register() {
         CHANNEL.messageBuilder(LaunchPacket.class, 0, NetworkDirection.PLAY_TO_SERVER)

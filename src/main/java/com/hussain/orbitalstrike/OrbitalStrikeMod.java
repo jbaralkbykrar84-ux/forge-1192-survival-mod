@@ -112,7 +112,7 @@ public class OrbitalStrikeMod {
     public static final RegistryObject<EntityType<MissileEntity>> MISSILE_ENTITY = ENTITY_TYPES.register("missile",
         () -> EntityType.Builder.<MissileEntity>of(MissileEntity::new, MobCategory.MISC)
             .sized(1.0f, 3.2f).clientTrackingRange(160).updateInterval(1)
-            .build(ResourceLocation.fromNamespaceAndPath(MOD_ID, "missile").toString())
+            .build(new ResourceLocation(MOD_ID, "missile").toString())
     );
     public static final RegistryObject<MenuType<LaunchPadMenu>> LAUNCH_PAD_MENU = MENU_TYPES.register("launch_pad",
         () -> IForgeMenuType.create((windowId, inv, data) -> new LaunchPadMenu(windowId, inv, data.readBlockPos()))
