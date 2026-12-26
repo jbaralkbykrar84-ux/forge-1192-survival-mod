@@ -29,9 +29,9 @@ public class Missile3DRenderer extends EntityRenderer<MissileEntity> {
         int idx = Math.max(0, Math.min(10, id - 1));
         int[] body = BODY_COLORS[idx];
         int[] acc = ACCENT_COLORS[idx];
-        float scale = 0.62f + Math.min(id, 11) * 0.055f;
+        float scale = 0.42f + Math.min(id, 11) * 0.025f;
 
-        ps.scale(scale, scale, scale);
+        ps.scale(scale, scale * 0.85f, scale);
         ResourceLocation tex = new ResourceLocation(OrbitalStrikeMod.MOD_ID, "textures/item/missile_" + Math.min(id, 10) + ".png");
         VertexConsumer vc = buf.getBuffer(RenderType.entitySolid(tex));
         Matrix4f m = ps.last().pose();

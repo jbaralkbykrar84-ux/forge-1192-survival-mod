@@ -161,16 +161,20 @@ public class OrbitalStrikeMod {
         float heavyBoost = type.id >= 10 ? 1.5f : 1.0f;
         level.playSound(null, pos, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.BLOCKS, 6.0f * heavyBoost, 0.55f);
         level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 5.0f * heavyBoost, 0.65f);
-        level.playSound(null, pos, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.BLOCKS, 3.0f * heavyBoost, 0.85f);
+        if (type.id >= 11) {
+            level.playSound(null, pos, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.BLOCKS, 3.5f, 0.75f);
+        }
     }
 
     public static void playImpactSound(ServerLevel level, BlockPos pos, MissileType type) {
         float heavyBoost = type.id >= 10 ? 1.8f : 1.2f;
         level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 8.0f * heavyBoost, 0.45f);
         level.playSound(null, pos, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 8.0f * heavyBoost, 0.7f);
-        if (type.id >= 10) {
-            level.playSound(null, pos, SoundEvents.ENDER_DRAGON_DEATH, SoundSource.HOSTILE, 6.0f, 0.6f);
-            level.playSound(null, pos, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.BLOCKS, 5.0f, 0.5f);
+        if (type.id == 10) {
+            level.playSound(null, pos, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.BLOCKS, 4.0f, 0.7f);
+        } else if (type.id >= 11) {
+            level.playSound(null, pos, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.BLOCKS, 6.0f, 0.5f);
+            level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 10.0f, 0.35f);
         }
     }
 

@@ -100,6 +100,12 @@ public class MissileEntity extends Entity {
                 BlockPos impactPos = new BlockPos(targetPos);
                 OrbitalStrikeMod.playImpactSound(sl, impactPos, type);
                 sl.explode(owner, targetPos.x, targetPos.y, targetPos.z, type.power, type.fire, Explosion.BlockInteraction.DESTROY);
+                if (type.id >= 11) {
+                    sl.explode(owner, targetPos.x + 8, targetPos.y, targetPos.z, 35.0f, true, Explosion.BlockInteraction.DESTROY);
+                    sl.explode(owner, targetPos.x - 8, targetPos.y, targetPos.z, 35.0f, true, Explosion.BlockInteraction.DESTROY);
+                    sl.explode(owner, targetPos.x, targetPos.y, targetPos.z + 8, 35.0f, true, Explosion.BlockInteraction.DESTROY);
+                    sl.explode(owner, targetPos.x, targetPos.y, targetPos.z - 8, 35.0f, true, Explosion.BlockInteraction.DESTROY);
+                }
                 int cols = type.id >= 10 ? 110 : 56;
                 for (int i = 0; i < cols; i++) {
                     sl.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, targetPos.x, targetPos.y + i * 2.2, targetPos.z, 18, 1.8, 0.8, 1.8, 0.02);
