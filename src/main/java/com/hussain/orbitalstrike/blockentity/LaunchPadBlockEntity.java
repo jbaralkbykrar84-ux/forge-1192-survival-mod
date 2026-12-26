@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.items.ItemStackHandler;
 
 import javax.annotation.Nullable;
@@ -31,6 +32,11 @@ public class LaunchPadBlockEntity extends BlockEntity implements MenuProvider {
     public ItemStack getMissileStack() { return inventory.getStackInSlot(0); }
     public BlockPos getTarget() { return target; }
     public void setTarget(BlockPos target) { this.target = target; syncToClient(); }
+
+    @Override
+    public AABB getRenderBoundingBox() {
+        return new AABB(worldPosition).inflate(4.0, 8.0, 4.0);
+    }
 
     public void syncToClient() {
         setChanged();

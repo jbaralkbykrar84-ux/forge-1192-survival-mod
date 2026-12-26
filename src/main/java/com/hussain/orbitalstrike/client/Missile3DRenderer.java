@@ -12,57 +12,48 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 
 public class Missile3DRenderer extends EntityRenderer<MissileEntity> {
     public Missile3DRenderer(EntityRendererProvider.Context ctx) { super(ctx); }
 
     private static final int[][] BODY_COLORS = {
         {220, 38, 38}, {234, 88, 12}, {100, 116, 139}, {202, 138, 4}, {37, 99, 235},
-        {190, 18, 60}, {250, 204, 21}, {88, 28, 135}, {5, 150, 105}, {30, 27, 75}
+        {190, 18, 60}, {250, 204, 21}, {88, 28, 135}, {5, 150, 105}, {30, 27, 75}, {255, 215, 0}
     };
     private static final int[][] ACCENT_COLORS = {
         {245, 245, 245}, {254, 215, 170}, {226, 232, 240}, {254, 240, 138}, {125, 211, 252},
-        {253, 164, 175}, {255, 255, 255}, {216, 180, 254}, {110, 231, 183}, {245, 158, 11}
+        {253, 164, 175}, {255, 255, 255}, {216, 180, 254}, {110, 231, 183}, {245, 158, 11}, {0, 255, 255}
     };
 
     public static void renderMissileModel(int id, PoseStack ps, MultiBufferSource buf, int light) {
-        int idx = Math.max(0, Math.min(9, id - 1));
+        int idx = Math.max(0, Math.min(10, id - 1));
         int[] body = BODY_COLORS[idx];
         int[] acc = ACCENT_COLORS[idx];
-        float scale = 0.85f + id * 0.12f;
+        float scale = 0.62f + Math.min(id, 11) * 0.055f;
 
         ps.scale(scale, scale, scale);
-        ResourceLocation tex = new ResourceLocation(OrbitalStrikeMod.MOD_ID, "textures/item/missile_" + id + ".png");
+        ResourceLocation tex = new ResourceLocation(OrbitalStrikeMod.MOD_ID, "textures/item/missile_" + Math.min(id, 10) + ".png");
         VertexConsumer vc = buf.getBuffer(RenderType.entitySolid(tex));
         Matrix4f m = ps.last().pose();
 
-        float r = 0.30f + (id % 3) * 0.08f;
-        float len = 1.15f + (id / 3.0f) * 0.30f;
-        float fin = r * (1.75f + (id % 4) * 0.25f);
+        float r = 0.34f + (id % 3) * 0.07f;
+        float len = 0.85f + (id / 4.0f) * 0.16f;
+        float fin = r * (1.85f + (id % 3) * 0.22f);
 
-        // Engine nozzle
-        drawBox(m, vc, -r * 0.72f, -len - 0.35f, -r * 0.72f, r * 0.72f, -len, r * 0.72f, light, 50, 50, 55);
-        // Main fuselage
-        drawBox(m, vc, -r, -len, -r, r, len * 0.65f, r, light, body[0], body[1], body[2]);
-        // Upper stripe / stage
-        drawBox(m, vc, -r * 1.04f, len * 0.15f, -r * 1.04f, r * 1.04f, len * 0.42f, r * 1.04f, light, acc[0], acc[1], acc[2]);
-        // Nose cone (2-step tapered)
-        drawBox(m, vc, -r * 0.78f, len * 0.65f, -r * 0.78f, r * 0.78f, len * 1.15f, r * 0.78f, light, acc[0], acc[1], acc[2]);
-        drawBox(m, vc, -r * 0.42f, len * 1.15f, -r * 0.42f, r * 0.42f, len * 1.55f, r * 0.42f, light, 255, 245, 220);
-        // 4 stabilizer fins
-        drawBox(m, vc, -fin, -len, -0.07f, fin, -len + 0.90f, 0.07f, light, acc[0], acc[1], acc[2]);
-        drawBox(m, vc, -0.07f, -len, -fin, 0.07f, -len + 0.90f, fin, light, acc[0], acc[1], acc[2]);
+        drawBox(m, vc, -r * 0.78f, -len - 0.25f, -r * 0.78f, r * 0.78f, -len, r * 0.78f, light, 55, 55, 60);
+        drawBox(m, vc, -r, -len, -r, r, len * 0.60f, r, light, body[0], body[1], body[2]);
+        drawBox(m, vc, -r * 1.08f, len * 0.10f, -r * 1.08f, r * 1.08f, len * 0.40f, r * 1.08f, light, acc[0], acc[1], acc[2]);
+        drawBox(m, vc, -r * 0.82f, len * 0.60f, -r * 0.82f, r * 0.82f, len * 1.05f, r * 0.82f, light, acc[0], acc[1], acc[2]);
+        drawBox(m, vc, -r * 0.45f, len * 1.05f, -r * 0.45f, r * 0.45f, len * 1.35f, r * 0.45f, light, 255, 245, 220);
+        drawBox(m, vc, -fin, -len, -0.08f, fin, -len + 0.72f, 0.08f, light, acc[0], acc[1], acc[2]);
+        drawBox(m, vc, -0.08f, -len, -fin, 0.08f, -len + 0.72f, fin, light, acc[0], acc[1], acc[2]);
     }
 
     @Override
     public void render(MissileEntity entity, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
         ps.pushPose();
-        // Smooth interpolated rotation so it never jitters in flight
-        float smoothYaw = Mth.lerp(pt, entity.yRotO, entity.getYRot());
-        float smoothPitch = Mth.lerp(pt, entity.xRotO, entity.getXRot());
-        ps.mulPose(Vector3f.YP.rotationDegrees(smoothYaw));
-        ps.mulPose(Vector3f.XP.rotationDegrees(90.0f - smoothPitch));
+        ps.mulPose(Vector3f.YP.rotationDegrees(entity.getYRot()));
+        ps.mulPose(Vector3f.XP.rotationDegrees(90.0f - entity.getXRot()));
         renderMissileModel(entity.getMissileTypeId(), ps, buf, light);
         ps.popPose();
         super.render(entity, yaw, pt, ps, buf, light);
@@ -86,6 +77,6 @@ public class Missile3DRenderer extends EntityRenderer<MissileEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(MissileEntity e) {
-        return new ResourceLocation(OrbitalStrikeMod.MOD_ID, "textures/item/missile_" + e.getMissileTypeId() + ".png");
+        return new ResourceLocation(OrbitalStrikeMod.MOD_ID, "textures/item/missile_" + Math.min(e.getMissileTypeId(), 10) + ".png");
     }
 }

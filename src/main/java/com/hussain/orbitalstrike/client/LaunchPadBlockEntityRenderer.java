@@ -16,7 +16,7 @@ public class LaunchPadBlockEntityRenderer implements BlockEntityRenderer<LaunchP
         ItemStack stack = be.getMissileStack();
         if (stack.isEmpty() || !(stack.getItem() instanceof OrbitalStrikeMod.MissileItem item)) return;
         ps.pushPose();
-        ps.translate(0.5, 2.25, 0.5);
+        ps.translate(0.5, 1.85, 0.5);
         Missile3DRenderer.renderMissileModel(item.getType().id, ps, buf, light);
         ps.popPose();
     }

@@ -25,20 +25,20 @@ public class MissileEntity extends Entity {
     private UUID ownerId;
     private Vec3 startPos, targetPos;
     private int ageTicks = 0;
-    private int ascentTicks = 48; // slower start that accelerates smoothly
-    private int cruiseTicks = 28;
-    private int descentTicks = 32;
+    private int ascentTicks = 44;
+    private int cruiseTicks = 24;
+    private int descentTicks = 28;
     private ChunkPos lastForcedChunk = null;
 
     public MissileEntity(EntityType<?> type, Level level) { super(type, level); this.noPhysics = true; }
 
     public void configure(UUID ownerId, BlockPos pad, BlockPos target, OrbitalStrikeMod.MissileType type) {
         this.ownerId = ownerId;
-        this.startPos = new Vec3(pad.getX() + 0.5, pad.getY() + 1.4, pad.getZ() + 0.5);
+        this.startPos = new Vec3(pad.getX() + 0.5, pad.getY() + 1.35, pad.getZ() + 0.5);
         this.targetPos = new Vec3(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
         this.entityData.set(MISSILE_TYPE_ID, type.id);
         double d = Math.hypot(targetPos.x - startPos.x, targetPos.z - startPos.z);
-        this.cruiseTicks = Mth.clamp((int) (d * 0.45), 18, 90);
+        this.cruiseTicks = Mth.clamp((int) (d * 0.40), 16, 80);
         this.setPos(startPos.x, startPos.y, startPos.z);
         this.xo = startPos.x; this.yo = startPos.y; this.zo = startPos.z;
     }
@@ -48,17 +48,12 @@ public class MissileEntity extends Entity {
 
     @Override
     public void tick() {
-        super.tick();
         if (startPos == null || targetPos == null) { startPos = position(); targetPos = position(); }
-        this.xo = this.getX();
-        this.yo = this.getY();
-        this.zo = this.getZ();
 
         ageTicks++;
         double skyY = Math.max(startPos.y, targetPos.y) + 95.0;
         Vec3 next;
         if (ageTicks <= ascentTicks) {
-            // Smooth ease-in acceleration: slow at launch, faster as it climbs
             float t = ageTicks / (float) ascentTicks;
             float eased = t * t * t;
             next = new Vec3(startPos.x, Mth.lerp(eased, startPos.y, skyY), startPos.z);
@@ -67,20 +62,23 @@ public class MissileEntity extends Entity {
             next = new Vec3(Mth.lerp(p, startPos.x, targetPos.x), skyY, Mth.lerp(p, startPos.z, targetPos.z));
         } else {
             float p = Math.min(1.0f, (ageTicks - ascentTicks - cruiseTicks) / (float) descentTicks);
-            float eased = p * p; // accelerates downward on impact
+            float eased = p * p;
             next = new Vec3(targetPos.x, Mth.lerp(eased, skyY, targetPos.y), targetPos.z);
         }
 
         Vec3 delta = next.subtract(position());
-        setPos(next.x, next.y, next.z);
+        this.setPosRaw(next.x, next.y, next.z);
+        this.setBoundingBox(this.makeBoundingBox());
+
         if (delta.lengthSqr() > 1.0E-5) {
             double h = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
-            this.setYRot((float) (Mth.atan2(delta.x, delta.z) * (180.0 / Math.PI)));
-            this.setXRot((float) (Mth.atan2(delta.y, h) * (180.0 / Math.PI)));
+            float targetYaw = (float) (Mth.atan2(delta.x, delta.z) * (180.0 / Math.PI));
+            float targetPitch = (float) (Mth.atan2(delta.y, h) * (180.0 / Math.PI));
+            this.setYRot(targetYaw);
+            this.setXRot(targetPitch);
         }
 
         if (level instanceof ServerLevel sl) {
-            // Keep current & target chunks loaded so long-range missiles always arrive and explode
             ChunkPos cur = new ChunkPos(blockPosition());
             if (lastForcedChunk == null || !lastForcedChunk.equals(cur)) {
                 if (lastForcedChunk != null) sl.setChunkForced(lastForcedChunk.x, lastForcedChunk.z, false);
@@ -91,21 +89,23 @@ public class MissileEntity extends Entity {
             sl.setChunkForced(tgtChunk.x, tgtChunk.z, true);
 
             int id = getMissileTypeId();
-            sl.sendParticles(ParticleTypes.FLAME, next.x, next.y, next.z, id >= 8 ? 24 : 14, 0.35, 0.35, 0.35, 0.04);
-            sl.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, next.x, next.y, next.z, id >= 8 ? 14 : 7, 0.45, 0.45, 0.45, 0.02);
+            sl.sendParticles(ParticleTypes.FLAME, next.x, next.y, next.z, id >= 10 ? 32 : 18, 0.35, 0.35, 0.35, 0.04);
+            sl.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, next.x, next.y, next.z, id >= 10 ? 18 : 9, 0.45, 0.45, 0.45, 0.02);
         }
 
         if (ageTicks >= ascentTicks + cruiseTicks + descentTicks) {
             if (!level.isClientSide && level instanceof ServerLevel sl) {
                 OrbitalStrikeMod.MissileType type = OrbitalStrikeMod.MissileType.byId(getMissileTypeId());
                 Entity owner = ownerId != null ? sl.getPlayerByUUID(ownerId) : null;
+                BlockPos impactPos = new BlockPos(targetPos);
+                OrbitalStrikeMod.playImpactSound(sl, impactPos, type);
                 sl.explode(owner, targetPos.x, targetPos.y, targetPos.z, type.power, type.fire, Explosion.BlockInteraction.DESTROY);
-                int cols = type.id >= 8 ? 78 : 48;
+                int cols = type.id >= 10 ? 110 : 56;
                 for (int i = 0; i < cols; i++) {
-                    sl.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, targetPos.x, targetPos.y + i * 2.2, targetPos.z, 14, 1.4, 0.7, 1.4, 0.02);
+                    sl.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, targetPos.x, targetPos.y + i * 2.2, targetPos.z, 18, 1.8, 0.8, 1.8, 0.02);
                 }
                 if (lastForcedChunk != null) sl.setChunkForced(lastForcedChunk.x, lastForcedChunk.z, false);
-                ChunkPos tgtChunk = new ChunkPos(new BlockPos(targetPos));
+                ChunkPos tgtChunk = new ChunkPos(impactPos);
                 sl.setChunkForced(tgtChunk.x, tgtChunk.z, false);
             }
             discard();
