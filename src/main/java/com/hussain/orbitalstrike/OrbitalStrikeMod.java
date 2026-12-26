@@ -1,6 +1,7 @@
 package com.hussain.orbitalstrike;
 
 import com.hussain.orbitalstrike.blockentity.LaunchPadBlockEntity;
+import com.hussain.orbitalstrike.client.LaunchPadBlockEntityRenderer;
 import com.hussain.orbitalstrike.client.LaunchPadScreen;
 import com.hussain.orbitalstrike.client.Missile3DRenderer;
 import com.hussain.orbitalstrike.entity.MissileEntity;
@@ -9,6 +10,7 @@ import com.hussain.orbitalstrike.network.ModNetwork;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -16,6 +18,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -62,16 +66,16 @@ public class OrbitalStrikeMod {
     public static final String MOD_ID = "orbital_strike";
 
     public enum MissileType {
-        VIPER_HE(1, "Viper HE", 7.5f, false),
-        HELLFIRE(2, "Hellfire", 6.5f, true),
-        BASTION_BREAKER(3, "Bastion Breaker", 10.5f, false),
-        SCATTER_STORM(4, "Scatter Storm", 5.5f, false),
-        PULSE_WAVE(5, "Pulse Wave", 12.0f, false),
-        FUEL_AIR_TITAN(6, "Fuel-Air Titan", 15.0f, true),
-        SOLAR_FLARE(7, "Solar Flare", 3.5f, false),
-        ABYSS_CRATER(8, "Abyss Crater", 19.0f, false),
-        FAULTLINE(9, "Faultline", 14.0f, false),
-        AEGIS_OMEGA(10, "Aegis Omega", 26.0f, true);
+        VIPER_HE(1, "Viper HE", 12.0f, false),
+        HELLFIRE(2, "Hellfire", 11.0f, true),
+        BASTION_BREAKER(3, "Bastion Breaker", 16.0f, false),
+        SCATTER_STORM(4, "Scatter Storm", 10.0f, false),
+        PULSE_WAVE(5, "Pulse Wave", 18.0f, false),
+        FUEL_AIR_TITAN(6, "Fuel-Air Titan", 22.0f, true),
+        SOLAR_FLARE(7, "Solar Flare", 8.0f, false),
+        ABYSS_CRATER(8, "Abyss Crater", 28.0f, false),
+        FAULTLINE(9, "Faultline", 24.0f, false),
+        AEGIS_OMEGA(10, "Aegis Omega", 40.0f, true);
 
         public final int id;
         public final String label;
@@ -111,7 +115,7 @@ public class OrbitalStrikeMod {
     );
     public static final RegistryObject<EntityType<MissileEntity>> MISSILE_ENTITY = ENTITY_TYPES.register("missile",
         () -> EntityType.Builder.<MissileEntity>of(MissileEntity::new, MobCategory.MISC)
-            .sized(1.0f, 3.2f).clientTrackingRange(160).updateInterval(1)
+            .sized(1.2f, 3.6f).clientTrackingRange(256).updateInterval(1)
             .build(new ResourceLocation(MOD_ID, "missile").toString())
     );
     public static final RegistryObject<MenuType<LaunchPadMenu>> LAUNCH_PAD_MENU = MENU_TYPES.register("launch_pad",
@@ -142,6 +146,7 @@ public class OrbitalStrikeMod {
         event.enqueueWork(() -> {
             MenuScreens.register(LAUNCH_PAD_MENU.get(), LaunchPadScreen::new);
             EntityRenderers.register(MISSILE_ENTITY.get(), Missile3DRenderer::new);
+            BlockEntityRenderers.register(LAUNCH_PAD_BE.get(), LaunchPadBlockEntityRenderer::new);
         });
     }
 
@@ -155,6 +160,8 @@ public class OrbitalStrikeMod {
         MissileEntity entity = new MissileEntity(MISSILE_ENTITY.get(), level);
         entity.configure(owner.getUUID(), pad, target, type);
         level.addFreshEntity(entity);
+        level.playSound(null, pad, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.BLOCKS, 4.0f, 0.7f);
+        level.playSound(null, pad, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 2.0f, 1.4f);
         owner.sendSystemMessage(Component.literal("🚀 انطلق " + type.label + " نحو " + target.toShortString()).withStyle(ChatFormatting.AQUA));
     }
 
@@ -169,9 +176,10 @@ public class OrbitalStrikeMod {
         BlockPos target = new BlockPos(tx, ty, tz);
         TARGETS.put(player.getUUID(), target);
         LAUNCH_PADS.put(player.getUUID(), padPos);
+        // Save coordinates permanently until player changes them
         padBe.setTarget(target);
         if (!player.isCreative()) slotStack.shrink(1);
-        padBe.setChanged();
+        padBe.syncToClient();
         spawnMissileFlight((ServerLevel) player.level, player, padPos, target, missileItem.getType());
     }
 
@@ -185,7 +193,10 @@ public class OrbitalStrikeMod {
             if (!level.isClientSide && hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer sp) {
                 LAUNCH_PADS.put(player.getUUID(), pos);
                 BlockEntity be = level.getBlockEntity(pos);
-                if (be instanceof LaunchPadBlockEntity padBe) NetworkHooks.openScreen(sp, padBe, pos);
+                if (be instanceof LaunchPadBlockEntity padBe) {
+                    padBe.syncToClient();
+                    NetworkHooks.openScreen(sp, padBe, pos);
+                }
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
