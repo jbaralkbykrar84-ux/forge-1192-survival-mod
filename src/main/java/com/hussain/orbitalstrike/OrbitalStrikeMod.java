@@ -1,11 +1,11 @@
-package com.hussain.rocketmod;
+package com.hussain.orbitalstrike;
 
-import com.hussain.rocketmod.blockentity.LaunchPadBlockEntity;
-import com.hussain.rocketmod.client.LaunchPadScreen;
-import com.hussain.rocketmod.client.MissileRenderer;
-import com.hussain.rocketmod.entity.MissileEntity;
-import com.hussain.rocketmod.menu.LaunchPadMenu;
-import com.hussain.rocketmod.network.ModNetwork;
+import com.hussain.orbitalstrike.blockentity.LaunchPadBlockEntity;
+import com.hussain.orbitalstrike.client.LaunchPadScreen;
+import com.hussain.orbitalstrike.client.Missile3DRenderer;
+import com.hussain.orbitalstrike.entity.MissileEntity;
+import com.hussain.orbitalstrike.menu.LaunchPadMenu;
+import com.hussain.orbitalstrike.network.ModNetwork;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -41,7 +41,6 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -58,21 +57,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-@Mod(RocketMod.MOD_ID)
-public class RocketMod {
-    public static final String MOD_ID = "rocket_mod";
+@Mod(OrbitalStrikeMod.MOD_ID)
+public class OrbitalStrikeMod {
+    public static final String MOD_ID = "orbital_strike";
 
     public enum MissileType {
-        HE(1, "High Explosive", 4.5f, false),
-        INCENDIARY(2, "Incendiary", 4.0f, true),
-        BUNKER_BUSTER(3, "Bunker Buster", 6.5f, false),
-        CLUSTER(4, "Cluster", 3.0f, false),
-        SHOCKWAVE(5, "Shockwave", 7.5f, false),
-        THERMOBARIC(6, "Thermobaric", 9.5f, true),
-        FLASH(7, "Flash", 1.5f, false),
-        CRATER(8, "Crater", 12.0f, false),
-        SEISMIC(9, "Seismic", 8.5f, false),
-        OMEGA(10, "Omega", 17.0f, true);
+        VIPER_HE(1, "Viper HE", 7.5f, false),
+        HELLFIRE(2, "Hellfire", 6.5f, true),
+        BASTION_BREAKER(3, "Bastion Breaker", 10.5f, false),
+        SCATTER_STORM(4, "Scatter Storm", 5.5f, false),
+        PULSE_WAVE(5, "Pulse Wave", 12.0f, false),
+        FUEL_AIR_TITAN(6, "Fuel-Air Titan", 15.0f, true),
+        SOLAR_FLARE(7, "Solar Flare", 3.5f, false),
+        ABYSS_CRATER(8, "Abyss Crater", 19.0f, false),
+        FAULTLINE(9, "Faultline", 14.0f, false),
+        AEGIS_OMEGA(10, "Aegis Omega", 26.0f, true);
 
         public final int id;
         public final String label;
@@ -87,10 +86,8 @@ public class RocketMod {
         }
 
         public static MissileType byId(int id) {
-            for (MissileType t : values()) {
-                if (t.id == id) return t;
-            }
-            return HE;
+            for (MissileType t : values()) if (t.id == id) return t;
+            return VIPER_HE;
         }
     }
 
@@ -99,71 +96,57 @@ public class RocketMod {
 
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
-    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, MOD_ID);
-    public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MOD_ID);
-    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, MOD_ID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, MOD_ID);
+    public static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MOD_ID);
+    public static final DeferredRegister<MenuType<?>> MENU_TYPES = DeferredRegister.create(ForgeRegistries.MENU_TYPES, MOD_ID);
 
     public static final RegistryObject<Block> LAUNCH_PAD_BLOCK = BLOCKS.register("launch_pad",
         () -> new LaunchPadBlock(BlockBehaviour.Properties.copy(Blocks.NETHERITE_BLOCK).strength(6.0f).noOcclusion())
     );
-
     public static final RegistryObject<Item> LAUNCH_PAD_ITEM = ITEMS.register("launch_pad",
         () -> new BlockItem(LAUNCH_PAD_BLOCK.get(), new Item.Properties().tab(CreativeModeTab.TAB_MISC))
     );
-
-    public static final RegistryObject<BlockEntityType<LaunchPadBlockEntity>> LAUNCH_PAD_BE = BLOCK_ENTITIES.register("launch_pad",
+    public static final RegistryObject<BlockEntityType<LaunchPadBlockEntity>> LAUNCH_PAD_BE = BLOCK_ENTITY_TYPES.register("launch_pad",
         () -> BlockEntityType.Builder.of(LaunchPadBlockEntity::new, LAUNCH_PAD_BLOCK.get()).build(null)
     );
-
-    public static final RegistryObject<EntityType<MissileEntity>> MISSILE_ENTITY = ENTITIES.register("missile",
+    public static final RegistryObject<EntityType<MissileEntity>> MISSILE_ENTITY = ENTITY_TYPES.register("missile",
         () -> EntityType.Builder.<MissileEntity>of(MissileEntity::new, MobCategory.MISC)
-            .sized(0.75f, 2.4f)
-            .clientTrackingRange(128)
-            .updateInterval(1)
-            .build(new ResourceLocation(MOD_ID, "missile").toString())
+            .sized(1.0f, 3.2f).clientTrackingRange(160).updateInterval(1)
+            .build(ResourceLocation.fromNamespaceAndPath(MOD_ID, "missile").toString())
     );
-
-    public static final RegistryObject<MenuType<LaunchPadMenu>> LAUNCH_PAD_MENU = MENUS.register("launch_pad",
+    public static final RegistryObject<MenuType<LaunchPadMenu>> LAUNCH_PAD_MENU = MENU_TYPES.register("launch_pad",
         () -> IForgeMenuType.create((windowId, inv, data) -> new LaunchPadMenu(windowId, inv, data.readBlockPos()))
     );
-
     public static final List<RegistryObject<Item>> MISSILE_ITEMS = new ArrayList<>();
 
     static {
         for (MissileType type : MissileType.values()) {
-            MISSILE_ITEMS.add(
-                ITEMS.register("missile_" + type.id, () -> new MissileItem(type))
-            );
+            MISSILE_ITEMS.add(ITEMS.register("missile_" + type.id, () -> new MissileItem(type)));
         }
     }
 
-    public RocketMod() {
+    public OrbitalStrikeMod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
-        BLOCK_ENTITIES.register(modBus);
-        ENTITIES.register(modBus);
-        MENUS.register(modBus);
-
+        BLOCK_ENTITY_TYPES.register(modBus);
+        ENTITY_TYPES.register(modBus);
+        MENU_TYPES.register(modBus);
         modBus.addListener(this::commonSetup);
         modBus.addListener(this::clientSetup);
         MinecraftForge.EVENT_BUS.register(new ForgeEvents());
     }
 
-    private void commonSetup(final FMLCommonSetupEvent event) {
-        event.enqueueWork(ModNetwork::register);
-    }
-
+    private void commonSetup(final FMLCommonSetupEvent event) { event.enqueueWork(ModNetwork::register); }
     private void clientSetup(final FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             MenuScreens.register(LAUNCH_PAD_MENU.get(), LaunchPadScreen::new);
-            EntityRenderers.register(MISSILE_ENTITY.get(), MissileRenderer::new);
+            EntityRenderers.register(MISSILE_ENTITY.get(), Missile3DRenderer::new);
         });
     }
 
     public static Component noMissileMessage() {
-        return Component.literal("✦ ")
-            .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+        return Component.literal("✦ ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
             .append(Component.literal("لا يوجد صاروخ").withStyle(ChatFormatting.RED, ChatFormatting.BOLD))
             .append(Component.literal(" ✦").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
     }
@@ -172,63 +155,37 @@ public class RocketMod {
         MissileEntity entity = new MissileEntity(MISSILE_ENTITY.get(), level);
         entity.configure(owner.getUUID(), pad, target, type);
         level.addFreshEntity(entity);
-
-        owner.sendSystemMessage(Component.literal("🚀 انطلق الصاروخ #" + type.id + " (" + type.label + ") نحو " + target.toShortString())
-            .withStyle(ChatFormatting.AQUA));
+        owner.sendSystemMessage(Component.literal("🚀 انطلق " + type.label + " نحو " + target.toShortString()).withStyle(ChatFormatting.AQUA));
     }
 
     public static void triggerLaunchFromPad(ServerPlayer player, BlockPos padPos, int tx, int ty, int tz) {
         BlockEntity be = player.level.getBlockEntity(padPos);
         if (!(be instanceof LaunchPadBlockEntity padBe)) return;
-
         ItemStack slotStack = padBe.getMissileStack();
         if (slotStack.isEmpty() || !(slotStack.getItem() instanceof MissileItem missileItem)) {
             player.sendSystemMessage(noMissileMessage());
             return;
         }
-
         BlockPos target = new BlockPos(tx, ty, tz);
         TARGETS.put(player.getUUID(), target);
         LAUNCH_PADS.put(player.getUUID(), padPos);
         padBe.setTarget(target);
-
-        if (!player.isCreative()) {
-            slotStack.shrink(1);
-        }
+        if (!player.isCreative()) slotStack.shrink(1);
         padBe.setChanged();
-
         spawnMissileFlight((ServerLevel) player.level, player, padPos, target, missileItem.getType());
     }
 
     public static class LaunchPadBlock extends Block implements EntityBlock {
-        public LaunchPadBlock(Properties props) {
-            super(props);
+        public LaunchPadBlock(Properties props) { super(props); }
+        @Nullable @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new LaunchPadBlockEntity(pos, state); }
+        @Nullable @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+            return level.isClientSide ? null : (lvl, pos, st, be) -> {};
         }
-
-        @Nullable
-        @Override
-        public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-            return new LaunchPadBlockEntity(pos, state);
-        }
-
-        @Nullable
-        @Override
-        public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-            return level.isClientSide ? null : (lvl, pos, st, be) -> {
-                if (be instanceof LaunchPadBlockEntity pad) {
-                    LaunchPadBlockEntity.serverTick(lvl, pos, st, pad);
-                }
-            };
-        }
-
-        @Override
-        public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        @Override public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
             if (!level.isClientSide && hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer sp) {
                 LAUNCH_PADS.put(player.getUUID(), pos);
                 BlockEntity be = level.getBlockEntity(pos);
-                if (be instanceof LaunchPadBlockEntity padBe) {
-                    NetworkHooks.openScreen(sp, padBe, pos);
-                }
+                if (be instanceof LaunchPadBlockEntity padBe) NetworkHooks.openScreen(sp, padBe, pos);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -236,18 +193,9 @@ public class RocketMod {
 
     public static class MissileItem extends Item {
         private final MissileType type;
-
-        public MissileItem(MissileType type) {
-            super(new Item.Properties().stacksTo(16).tab(CreativeModeTab.TAB_MISC));
-            this.type = type;
-        }
-
-        public MissileType getType() {
-            return type;
-        }
-
-        @Override
-        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        public MissileItem(MissileType type) { super(new Item.Properties().stacksTo(16).tab(CreativeModeTab.TAB_MISC)); this.type = type; }
+        public MissileType getType() { return type; }
+        @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
             ItemStack stack = player.getItemInHand(hand);
             if (!level.isClientSide && level instanceof ServerLevel sl) {
                 BlockPos pad = LAUNCH_PADS.getOrDefault(player.getUUID(), player.blockPosition());
@@ -257,39 +205,24 @@ public class RocketMod {
                     return InteractionResultHolder.fail(stack);
                 }
                 spawnMissileFlight(sl, player, pad, target, type);
-                if (!player.isCreative()) {
-                    stack.shrink(1);
-                }
+                if (!player.isCreative()) stack.shrink(1);
             }
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
     }
 
     public static class ForgeEvents {
-        @SubscribeEvent
+        @net.minecraftforge.eventbus.api.SubscribeEvent
         public void onRegisterCommands(RegisterCommandsEvent event) {
-            event.getDispatcher().register(
-                Commands.literal("rocket")
-                    .then(Commands.literal("target")
-                        .then(Commands.argument("x", IntegerArgumentType.integer())
-                            .then(Commands.argument("y", IntegerArgumentType.integer())
-                                .then(Commands.argument("z", IntegerArgumentType.integer())
-                                    .executes(ctx -> {
-                                        ServerPlayer p = ctx.getSource().getPlayerOrException();
-                                        BlockPos target = new BlockPos(
-                                            IntegerArgumentType.getInteger(ctx, "x"),
-                                            IntegerArgumentType.getInteger(ctx, "y"),
-                                            IntegerArgumentType.getInteger(ctx, "z")
-                                        );
-                                        TARGETS.put(p.getUUID(), target);
-                                        p.sendSystemMessage(Component.literal("Target set: " + target.toShortString()));
-                                        return 1;
-                                    })
-                                )
-                            )
-                        )
-                    )
-            );
+            event.getDispatcher().register(Commands.literal("strike").then(Commands.literal("target")
+                .then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("y", IntegerArgumentType.integer())
+                .then(Commands.argument("z", IntegerArgumentType.integer()).executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    BlockPos t = new BlockPos(IntegerArgumentType.getInteger(ctx, "x"), IntegerArgumentType.getInteger(ctx, "y"), IntegerArgumentType.getInteger(ctx, "z"));
+                    TARGETS.put(p.getUUID(), t);
+                    p.sendSystemMessage(Component.literal("Target set: " + t.toShortString()));
+                    return 1;
+                }))))));
         }
     }
 }

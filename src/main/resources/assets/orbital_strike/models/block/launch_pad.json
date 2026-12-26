@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pad": "orbital_strike:block/launch_pad",
+    "particle": "orbital_strike:block/launch_pad"
+  },
+  "elements": [
+    {
+      "from": [-10, 0, -10],
+      "to": [26, 5, 26],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 5], "texture": "#pad"},
+        "south": {"uv": [0, 0, 16, 5], "texture": "#pad"},
+        "west":  {"uv": [0, 0, 16, 5], "texture": "#pad"},
+        "east":  {"uv": [0, 0, 16, 5], "texture": "#pad"},
+        "up":    {"uv": [0, 0, 16, 16], "texture": "#pad"},
+        "down":  {"uv": [0, 0, 16, 16], "texture": "#pad"}
+      }
+    },
+    {
+      "from": [-3, 5, -3],
+      "to": [19, 10, 19],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 5], "texture": "#pad"},
+        "south": {"uv": [0, 0, 16, 5], "texture": "#pad"},
+        "west":  {"uv": [0, 0, 16, 5], "texture": "#pad"},
+        "east":  {"uv": [0, 0, 16, 5], "texture": "#pad"},
+        "up":    {"uv": [0, 0, 16, 16], "texture": "#pad"}
+      }
+    },
+    {
+      "from": [3, 10, 3],
+      "to": [13, 15, 13],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 5], "texture": "#pad"},
+        "south": {"uv": [0, 0, 16, 5], "texture": "#pad"},
+        "west":  {"uv": [0, 0, 16, 5], "texture": "#pad"},
+        "east":  {"uv": [0, 0, 16, 5], "texture": "#pad"},
+        "up":    {"uv": [0, 0, 16, 16], "texture": "#pad"}
+      }
+    }
+  ]
+}
