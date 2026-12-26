@@ -123,12 +123,12 @@ public class LaunchPadScreen extends AbstractContainerScreen<LaunchPadMenu> {
 
         // Missile slot highlight frame
         int slotX = x0 + 16;
-        int slotY = y0 + 76;
+        int slotY = y0 + 98;
         fill(ps, slotX - 2, slotY - 2, slotX + 20, slotY + 20, 0xFFFFB703);
         fill(ps, slotX, slotY, slotX + 18, slotY + 18, 0xFF0B0F17);
 
         // Player inventory backdrop
-        fill(ps, x0 + 10, y0 + 108, x1 - 10, y1 - 10, 0xCC101622);
+        fill(ps, x0 + 10, y0 + 122, x1 - 10, y1 - 10, 0xCC101622);
     }
 
     @Override
@@ -145,7 +145,7 @@ public class LaunchPadScreen extends AbstractContainerScreen<LaunchPadMenu> {
         drawString(ps, this.font, "X", 38, 36, 0xFFFF6B6B);
         drawString(ps, this.font, "Y", 102, 36, 0xFF6BCB77);
         drawString(ps, this.font, "Z", 166, 36, 0xFF4D96FF);
-        drawString(ps, this.font, "INVENTORY", 16, 112, 0xFF94A3B8);
+        drawString(ps, this.font, "INVENTORY", 16, 126, 0xFF94A3B8);
     }
 
     @Override
