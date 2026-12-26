@@ -1,0 +1,13 @@
+{
+  "block.rocket_mod.launch_pad": "Rocket Launch Pad",
+  "item.rocket_mod.missile_1": "Missile #1: High Explosive",
+  "item.rocket_mod.missile_2": "Missile #2: Incendiary",
+  "item.rocket_mod.missile_3": "Missile #3: Bunker Buster",
+  "item.rocket_mod.missile_4": "Missile #4: Cluster",
+  "item.rocket_mod.missile_5": "Missile #5: Shockwave",
+  "item.rocket_mod.missile_6": "Missile #6: Thermobaric",
+  "item.rocket_mod.missile_7": "Missile #7: Flash",
+  "item.rocket_mod.missile_8": "Missile #8: Crater",
+  "item.rocket_mod.missile_9": "Missile #9: Seismic",
+  "item.rocket_mod.missile_10": "Missile #10: Omega"
+}
