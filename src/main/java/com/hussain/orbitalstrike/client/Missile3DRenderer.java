@@ -17,23 +17,15 @@ public class Missile3DRenderer extends EntityRenderer<MissileEntity> {
     public Missile3DRenderer(EntityRendererProvider.Context ctx) { super(ctx); }
 
     private static final int[][] TINTS = {
-        {239, 68, 68},    // 1 Viper HE
-        {249, 115, 22},   // 2 Hellfire
-        {148, 163, 184},  // 3 Bastion Breaker
-        {250, 204, 21},   // 4 Scatter Storm
-        {56, 189, 248},   // 5 Pulse Wave
-        {251, 113, 133},  // 6 Fuel-Air Titan
-        {254, 240, 138},  // 7 Solar Flare
-        {192, 132, 252},  // 8 Abyss Crater
-        {52, 211, 153},   // 9 Faultline
-        {245, 158, 11}    // 10 Aegis Omega
+        {239, 68, 68}, {249, 115, 22}, {148, 163, 184}, {250, 204, 21}, {56, 189, 248},
+        {251, 113, 133}, {254, 240, 138}, {192, 132, 252}, {52, 211, 153}, {245, 158, 11}
     };
 
     @Override
     public void render(MissileEntity entity, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
         int id = Math.max(1, Math.min(10, entity.getMissileTypeId()));
         int[] rgb = TINTS[id - 1];
-        float scale = 0.85f + id * 0.13f;
+        float scale = 0.85f + id * 0.14f;
 
         ps.pushPose();
         ps.mulPose(Vector3f.YP.rotationDegrees(entity.getYRot()));
@@ -44,16 +36,16 @@ public class Missile3DRenderer extends EntityRenderer<MissileEntity> {
         VertexConsumer vc = buf.getBuffer(RenderType.entitySolid(tex));
         Matrix4f m = ps.last().pose();
 
-        float r = 0.30f + (id % 3) * 0.08f;
-        float finSpan = r * (1.7f + (id % 4) * 0.25f);
+        float r = 0.28f + (id % 4) * 0.08f;
+        float len = 1.0f + (id / 3.0f) * 0.35f;
+        float finSpan = r * (1.6f + (id % 3) * 0.35f);
 
-        // Fuselage
-        drawBox(m, vc, -r, -1.2f, -r, r, 1.15f, r, light, rgb[0], rgb[1], rgb[2]);
-        // Nose cone (brighter accent)
-        drawBox(m, vc, -r * 0.65f, 1.15f, -r * 0.65f, r * 0.65f, 1.95f, r * 0.65f, light, 255, 245, 220);
-        // Fins
-        drawBox(m, vc, -finSpan, -1.2f, -0.07f, finSpan, -0.35f, 0.07f, light, rgb[0], rgb[1], rgb[2]);
-        drawBox(m, vc, -0.07f, -1.2f, -finSpan, 0.07f, -0.35f, finSpan, light, rgb[0], rgb[1], rgb[2]);
+        // Fuselage + nose + engine nozzle + fins
+        drawBox(m, vc, -r, -len, -r, r, len, r, light, rgb[0], rgb[1], rgb[2]);
+        drawBox(m, vc, -r * 0.6f, len, -r * 0.6f, r * 0.6f, len + 0.75f, r * 0.6f, light, 255, 245, 220);
+        drawBox(m, vc, -r * 0.75f, -len - 0.35f, -r * 0.75f, r * 0.75f, -len, r * 0.75f, light, 255, 140, 20);
+        drawBox(m, vc, -finSpan, -len, -0.07f, finSpan, -len + 0.85f, 0.07f, light, rgb[0], rgb[1], rgb[2]);
+        drawBox(m, vc, -0.07f, -len, -finSpan, 0.07f, -len + 0.85f, finSpan, light, rgb[0], rgb[1], rgb[2]);
 
         ps.popPose();
         super.render(entity, yaw, pt, ps, buf, light);
