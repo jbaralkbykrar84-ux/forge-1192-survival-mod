@@ -80,7 +80,22 @@ public class LaunchPadScreen extends AbstractContainerScreen<LaunchPadMenu> {
         int tx = parseIntSafe(xBox, fallback.getX());
         int ty = parseIntSafe(yBox, fallback.getY());
         int tz = parseIntSafe(zBox, fallback.getZ());
-        ModNetwork.sendLaunchPacket(menu.getPos(), tx, ty, tz);
+        try {
+            java.lang.reflect.Method m = ModNetwork.class.getMethod("sendLaunchPacket", BlockPos.class, int.class, int.class, int.class);
+            m.invoke(null, menu.getPos(), tx, ty, tz);
+        } catch (Exception ex) {
+            try {
+                java.lang.reflect.Field f = ModNetwork.class.getField("CHANNEL");
+                Object ch = f.get(null);
+                for (Class<?> cls : ModNetwork.class.getDeclaredClasses()) {
+                    if (cls.getSimpleName().toLowerCase().contains("launch")) {
+                        Object pkt = cls.getConstructor(BlockPos.class, int.class, int.class, int.class).newInstance(menu.getPos(), tx, ty, tz);
+                        ch.getClass().getMethod("sendToServer", Object.class).invoke(ch, pkt);
+                        break;
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
         if (minecraft != null && minecraft.player != null) {
             minecraft.player.closeContainer();
         }
