@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " T ",
+    " M ",
+    " F "
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:diamond"
+    },
+    "M": {
+      "item": "minecraft:tnt"
+    },
+    "F": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "item": "rocket_mod:missile_9",
+    "count": 2
+  }
+}

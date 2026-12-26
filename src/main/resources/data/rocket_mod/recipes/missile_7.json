@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " T ",
+    " M ",
+    " F "
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:glowstone"
+    },
+    "M": {
+      "item": "minecraft:gunpowder"
+    },
+    "F": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "item": "rocket_mod:missile_7",
+    "count": 3
+  }
+}

@@ -19,25 +19,30 @@ public class MissileRenderer extends EntityRenderer<MissileEntity> {
 
     @Override
     public void render(MissileEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        int id = entity.getMissileTypeId();
+        float scale = 0.85f + (id * 0.14f);
+
         poseStack.pushPose();
         poseStack.mulPose(Vector3f.YP.rotationDegrees(entity.getYRot()));
         poseStack.mulPose(Vector3f.XP.rotationDegrees(90.0f - entity.getXRot()));
+        poseStack.scale(scale, scale, scale);
 
-        int id = entity.getMissileTypeId();
         ResourceLocation tex = new ResourceLocation(RocketMod.MOD_ID, "textures/item/missile_" + id + ".png");
         VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(tex));
 
-        drawRocketPlane(poseStack.last().pose(), vc, packedLight);
-        poseStack.mulPose(Vector3f.YP.rotationDegrees(90.0f));
-        drawRocketPlane(poseStack.last().pose(), vc, packedLight);
+        int planes = id >= 7 ? 3 : 2;
+        for (int i = 0; i < planes; i++) {
+            drawRocketPlane(poseStack.last().pose(), vc, packedLight);
+            poseStack.mulPose(Vector3f.YP.rotationDegrees(180.0f / planes));
+        }
 
         poseStack.popPose();
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
     }
 
     private void drawRocketPlane(com.mojang.math.Matrix4f mat, VertexConsumer vc, int light) {
-        float w = 0.45f;
-        float h = 2.2f;
+        float w = 0.55f;
+        float h = 2.8f;
         vc.vertex(mat, -w, -h / 2f, 0).color(255, 255, 255, 255).uv(0, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0, 0, 1).endVertex();
         vc.vertex(mat,  w, -h / 2f, 0).color(255, 255, 255, 255).uv(1, 1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0, 0, 1).endVertex();
         vc.vertex(mat,  w,  h / 2f, 0).color(255, 255, 255, 255).uv(1, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0, 0, 1).endVertex();
