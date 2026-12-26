@@ -1,0 +1,7 @@
+modLoader="javafml"
+loaderVersion="[43,)"
+license="MIT"
+[[mods]]
+modId="survival_mod"
+version="1.0.0"
+displayName="Survival Mod"
