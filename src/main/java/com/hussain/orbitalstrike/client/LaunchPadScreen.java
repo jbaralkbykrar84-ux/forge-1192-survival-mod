@@ -22,7 +22,7 @@ public class LaunchPadScreen extends AbstractContainerScreen<LaunchPadMenu> {
     public LaunchPadScreen(LaunchPadMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
         this.imageWidth = 212;
-        this.imageHeight = 198;
+        this.imageHeight = 228;
     }
 
     private BlockPos getInitialTarget() {
@@ -145,7 +145,7 @@ public class LaunchPadScreen extends AbstractContainerScreen<LaunchPadMenu> {
         drawString(ps, this.font, "X", 38, 36, 0xFFFF6B6B);
         drawString(ps, this.font, "Y", 102, 36, 0xFF6BCB77);
         drawString(ps, this.font, "Z", 166, 36, 0xFF4D96FF);
-        drawString(ps, this.font, "INVENTORY", 16, 126, 0xFF94A3B8);
+        drawString(ps, this.font, "INVENTORY", 16, 124, 0xFF94A3B8);
     }
 
     @Override
