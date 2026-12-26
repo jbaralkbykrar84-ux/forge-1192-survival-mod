@@ -1,9 +1,11 @@
 modLoader="javafml"
-loaderVersion="[43,)"
-license="MIT"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
 [[mods]]
 modId="orbital_strike"
-version="${file.jarVersion}"
+version="${mod_version}"
 displayName="Orbital Strike"
 authors="Hussain"
-description="3D orbital missile mod for Forge 1.19.2 with custom recipes, GUI targeting, and sky strike effects."
+description='''
+3D orbital missile mod for Forge 1.19.2 with custom recipes, GUI targeting, and sky strike effects.
+'''
