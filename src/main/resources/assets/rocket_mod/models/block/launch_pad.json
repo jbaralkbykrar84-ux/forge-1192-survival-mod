@@ -1,6 +1,32 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "rocket_mod:block/launch_pad"
-  }
+    "pad": "rocket_mod:block/launch_pad",
+    "particle": "rocket_mod:block/launch_pad"
+  },
+  "elements": [
+    {
+      "from": [-6, 0, -6],
+      "to": [22, 6, 22],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 6], "texture": "#pad"},
+        "south": {"uv": [0, 0, 16, 6], "texture": "#pad"},
+        "west":  {"uv": [0, 0, 16, 6], "texture": "#pad"},
+        "east":  {"uv": [0, 0, 16, 6], "texture": "#pad"},
+        "up":    {"uv": [0, 0, 16, 16], "texture": "#pad"},
+        "down":  {"uv": [0, 0, 16, 16], "texture": "#pad"}
+      }
+    },
+    {
+      "from": [1, 6, 1],
+      "to": [15, 11, 15],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 5], "texture": "#pad"},
+        "south": {"uv": [0, 0, 16, 5], "texture": "#pad"},
+        "west":  {"uv": [0, 0, 16, 5], "texture": "#pad"},
+        "east":  {"uv": [0, 0, 16, 5], "texture": "#pad"},
+        "up":    {"uv": [0, 0, 16, 16], "texture": "#pad"}
+      }
+    }
+  ]
 }
