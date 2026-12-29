@@ -1,5 +1,6 @@
 package com.hussain.gridline.network;
 
+import com.hussain.gridline.blockentity.GeneratorBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -8,7 +9,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public class WireNetwork extends SavedData {
     public record WireLink(BlockPos a, BlockPos b) {}
@@ -78,7 +85,7 @@ public class WireNetwork extends SavedData {
             var cur = q.poll();
             BlockPos pos = cur.getKey();
             int hops = cur.getValue();
-            if (level.getBlockEntity(pos) instanceof com.hussain.gridline.blockentity.GeneratorBlockEntity gen && gen.hasPower()) {
+            if (level.getBlockEntity(pos) instanceof GeneratorBlockEntity gen && gen.hasPower()) {
                 return true;
             }
             if (hops >= maxHops) continue;
