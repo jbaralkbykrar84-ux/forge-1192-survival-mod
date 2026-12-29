@@ -184,4 +184,11 @@ public class GeneratorBlockEntity extends BlockEntity implements MenuProvider {
         ampLimit = tag.contains("amp") ? tag.getInt("amp") : 20;
         breakerOn = !tag.contains("breaker") || tag.getBoolean("breaker");
     }
+
+    public boolean consumeEnergy(int amount) {
+        if (!breakerOn || energy < amount) return false;
+        energy -= amount;
+        setChanged();
+        return true;
+    }
 }
