@@ -1,11 +1,26 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
+
 [[mods]]
-modId=\"rocket_mod\"
+modId="rocket_mod"
 version="${mod_version}"
-displayName=\"GridLine Power\"
+displayName="GridLine Power"
 authors="Hussain"
 description='''
-3D orbital missile mod for Forge 1.19.2 with custom recipes, GUI targeting, and sky strike effects.
+Realistic power grid mod for Forge 1.19.2: generators, utility poles, cables, and street lamps.
 '''
+
+[[dependencies.rocket_mod]]
+    modId="forge"
+    mandatory=true
+    versionRange="${forge_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.rocket_mod]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
