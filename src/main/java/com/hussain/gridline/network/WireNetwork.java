@@ -12,9 +12,9 @@ import net.minecraft.world.level.saveddata.SavedData;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 public class WireNetwork extends SavedData {
@@ -23,6 +23,12 @@ public class WireNetwork extends SavedData {
     private static final String DATA_NAME = "rocket_mod_wires";
     private final List<WireLink> links = new ArrayList<>();
     private static final List<WireLink> CLIENT_LINKS = new ArrayList<>();
+
+    private static final class Node {
+        final BlockPos pos;
+        final int hops;
+        Node(BlockPos pos, int hops) { this.pos = pos; this.hops = hops; }
+    }
 
     public static WireNetwork get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(WireNetwork::load, WireNetwork::new, DATA_NAME);
@@ -77,14 +83,14 @@ public class WireNetwork extends SavedData {
 
     public boolean isConnectedToGenerator(Level level, BlockPos target, int maxHops) {
         Set<BlockPos> visited = new HashSet<>();
-        ArrayDeque> q = new ArrayDeque<>();
-        q.add(Map.entry(target, 0));
+        Deque<Node> q = new ArrayDeque<>();
+        q.add(new Node(target, 0));
         visited.add(target);
 
         while (!q.isEmpty()) {
-            var cur = q.poll();
-            BlockPos pos = cur.getKey();
-            int hops = cur.getValue();
+            Node cur = q.poll();
+            BlockPos pos = cur.pos;
+            int hops = cur.hops;
             if (level.getBlockEntity(pos) instanceof GeneratorBlockEntity gen && gen.hasPower()) {
                 return true;
             }
@@ -94,7 +100,7 @@ public class WireNetwork extends SavedData {
                 if (l.a.equals(pos)) next = l.b;
                 else if (l.b.equals(pos)) next = l.a;
                 if (next != null && visited.add(next)) {
-                    q.add(Map.entry(next, hops + 1));
+                    q.add(new Node(next, hops + 1));
                 }
             }
         }
