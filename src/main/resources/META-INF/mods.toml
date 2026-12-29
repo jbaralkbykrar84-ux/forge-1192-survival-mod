@@ -2,9 +2,9 @@ modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
 [[mods]]
-modId="orbital_strike"
+modId=\"rocket_mod\"
 version="${mod_version}"
-displayName="Orbital Strike"
+displayName=\"GridLine Power\"
 authors="Hussain"
 description='''
 3D orbital missile mod for Forge 1.19.2 with custom recipes, GUI targeting, and sky strike effects.
