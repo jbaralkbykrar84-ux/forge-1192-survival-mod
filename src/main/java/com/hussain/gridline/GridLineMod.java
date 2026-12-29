@@ -15,6 +15,7 @@ public class GridLineMod {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ModBlocks.register(bus);
         ModMenus.register(bus);
+        ModSounds.register(bus);
         bus.addListener(this::onClientSetup);
     }
 

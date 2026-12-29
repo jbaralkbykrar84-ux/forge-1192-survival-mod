@@ -1,5 +1,5 @@
 {
-  "itemGroup.gridline_tab": "GridLine Power (20 Items)",
+  "itemGroup.gridline_tab": "GridLine Power (24 Items)",
   "block.rocket_mod.generator": "Generator",
   "block.rocket_mod.diesel_generator": "Diesel Generator",
   "block.rocket_mod.solar_panel": "Solar Panel",
@@ -19,5 +19,9 @@
   "item.rocket_mod.multimeter": "Multimeter",
   "item.rocket_mod.wrench": "Wrench",
   "item.rocket_mod.circuit_board": "Circuit Board",
-  "item.rocket_mod.fuse_item": "Fuse Item"
+  "item.rocket_mod.fuse_item": "Fuse Item",
+  "block.rocket_mod.beacon_lamp": "Beacon Lamp",
+  "block.rocket_mod.wall_sconce": "Wall Sconce",
+  "block.rocket_mod.relay_tower": "Relay Tower",
+  "block.rocket_mod.smart_meter": "Smart Meter"
 }

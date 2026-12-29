@@ -46,6 +46,10 @@ public class ModBlocks {
     public static final RegistryObject<Block> FLOODLIGHT = regBlock("floodlight", () -> new StreetLampBlock(lampProps()));
     public static final RegistryObject<Block> TRAFFIC_LIGHT = regBlock("traffic_light", () -> new StreetLampBlock(lampProps()));
     public static final RegistryObject<Block> NEON_SIGN = regBlock("neon_sign", () -> new StreetLampBlock(lampProps()));
+    public static final RegistryObject<Block> BEACON_LAMP = regBlock("beacon_lamp", () -> new StreetLampBlock(lampProps()));
+    public static final RegistryObject<Block> WALL_SCONCE = regBlock("wall_sconce", () -> new StreetLampBlock(lampProps()));
+    public static final RegistryObject<Block> RELAY_TOWER = regBlock("relay_tower", () -> new PoleBlock(woodProps()));
+    public static final RegistryObject<Block> SMART_METER = regBlock("smart_meter", () -> new Block(metalProps()));
     public static final RegistryObject<Block> ELECTRIC_FENCE = regBlock("electric_fence", () -> new Block(metalProps()));
 
     // 6 Tools & Parts (Total = 20 items)

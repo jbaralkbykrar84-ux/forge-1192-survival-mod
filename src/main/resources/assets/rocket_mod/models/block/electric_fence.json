@@ -1,1 +1,1 @@
-{"parent": "block/cube_all", "textures": {"all": "rocket_mod:block/electric_fence"}}
+{"parent": "minecraft:block/cube_all", "textures": {"all": "rocket_mod:block/electric_fence"}}

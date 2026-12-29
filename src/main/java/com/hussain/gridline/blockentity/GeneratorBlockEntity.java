@@ -3,6 +3,8 @@ package com.hussain.gridline.blockentity;
 import com.hussain.gridline.GridLineMod;
 import com.hussain.gridline.ModBlocks;
 import com.hussain.gridline.menu.GeneratorMenu;
+import com.hussain.gridline.ModSounds;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -136,6 +138,7 @@ public class GeneratorBlockEntity extends BlockEntity implements MenuProvider {
 
     public void toggleBreaker() {
         breakerOn = !breakerOn;
+        if (level != null && !level.isClientSide && breakerOn) { level.playSound(null, worldPosition, ModSounds.GENERATOR_START.get(), SoundSource.BLOCKS, 1.0f, 1.0f); }
         setChanged();
     }
 

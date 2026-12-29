@@ -1,1 +1,1 @@
-{"parent": "block/cube_all", "textures": {"all": "rocket_mod:block/street_lamp_off"}}
+{"parent": "minecraft:block/cube_all", "textures": {"all": "rocket_mod:block/street_lamp_off"}}
