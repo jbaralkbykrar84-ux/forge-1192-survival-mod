@@ -25,9 +25,9 @@ public class MissileEntity extends Entity {
     private UUID ownerId;
     private Vec3 startPos, targetPos;
     private int ageTicks = 0;
-    private int ascentTicks = 44;
-    private int cruiseTicks = 24;
-    private int descentTicks = 28;
+    private int ascentTicks = 85;
+    private int cruiseTicks = 55;
+    private int descentTicks = 65;
     private ChunkPos lastForcedChunk = null;
 
     public MissileEntity(EntityType<?> type, Level level) { super(type, level); this.noPhysics = true; }
@@ -38,7 +38,7 @@ public class MissileEntity extends Entity {
         this.targetPos = new Vec3(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
         this.entityData.set(MISSILE_TYPE_ID, type.id);
         double d = Math.hypot(targetPos.x - startPos.x, targetPos.z - startPos.z);
-        this.cruiseTicks = Mth.clamp((int) (d * 0.40), 16, 80);
+        this.cruiseTicks = Mth.clamp((int) (d * 0.85), 40, 180);
         this.setPos(startPos.x, startPos.y, startPos.z);
         this.xo = startPos.x; this.yo = startPos.y; this.zo = startPos.z;
     }
