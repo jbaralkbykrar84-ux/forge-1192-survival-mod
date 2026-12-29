@@ -1,15 +1,1 @@
-{
-  "parent": "block/block",
-  "textures": {
-    "particle": "rocket_mod:block/generator",
-    "g": "rocket_mod:block/generator"
-  },
-  "elements": [
-    { "from": [-1, 0, -1], "to": [17, 15, 17],
-      "faces": { "north": {"texture": "#g"}, "south": {"texture": "#g"}, "east": {"texture": "#g"}, "west": {"texture": "#g"}, "up": {"texture": "#g"}, "down": {"texture": "#g"} }
-    },
-    { "from": [3, 15, 3], "to": [13, 19, 13],
-      "faces": { "north": {"texture": "#g"}, "south": {"texture": "#g"}, "east": {"texture": "#g"}, "west": {"texture": "#g"}, "up": {"texture": "#g"}, "down": {"texture": "#g"} }
-    }
-  ]
-}
+{"parent": "block/cube_all", "textures": {"all": "rocket_mod:block/generator"}}

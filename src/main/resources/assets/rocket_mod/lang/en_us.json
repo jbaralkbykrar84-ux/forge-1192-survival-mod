@@ -1,7 +1,23 @@
 {
-  "itemGroup.gridline_tab": "GridLine Power",
+  "itemGroup.gridline_tab": "GridLine Power (20 Items)",
   "block.rocket_mod.generator": "Generator",
+  "block.rocket_mod.diesel_generator": "Diesel Generator",
+  "block.rocket_mod.solar_panel": "Solar Panel",
+  "block.rocket_mod.wind_turbine": "Wind Turbine",
   "block.rocket_mod.utility_pole": "Utility Pole",
+  "block.rocket_mod.transformer": "Transformer",
+  "block.rocket_mod.breaker_box": "Breaker Box",
+  "block.rocket_mod.battery_bank": "Battery Bank",
+  "block.rocket_mod.junction_box": "Junction Box",
   "block.rocket_mod.street_lamp": "Street Lamp",
-  "item.rocket_mod.wire_spool": "Wire Spool"
+  "block.rocket_mod.floodlight": "Floodlight",
+  "block.rocket_mod.traffic_light": "Traffic Light",
+  "block.rocket_mod.neon_sign": "Neon Sign",
+  "block.rocket_mod.electric_fence": "Electric Fence",
+  "item.rocket_mod.wire_spool": "Wire Spool",
+  "item.rocket_mod.copper_wire_spool": "Copper Wire Spool",
+  "item.rocket_mod.multimeter": "Multimeter",
+  "item.rocket_mod.wrench": "Wrench",
+  "item.rocket_mod.circuit_board": "Circuit Board",
+  "item.rocket_mod.fuse_item": "Fuse Item"
 }

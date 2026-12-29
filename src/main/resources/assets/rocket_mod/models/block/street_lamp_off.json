@@ -1,9 +1,1 @@
-{
-  "parent": "block/block",
-  "textures": { "particle": "rocket_mod:block/street_lamp_off", "lamp": "rocket_mod:block/street_lamp_off" },
-  "elements": [
-    { "from": [6, 0, 6], "to": [10, 3, 10], "faces": { "north": {"texture": "#lamp"}, "south": {"texture": "#lamp"}, "east": {"texture": "#lamp"}, "west": {"texture": "#lamp"}, "up": {"texture": "#lamp"}, "down": {"texture": "#lamp"} } },
-    { "from": [3.5, 3, 3.5], "to": [12.5, 13, 12.5], "faces": { "north": {"texture": "#lamp"}, "south": {"texture": "#lamp"}, "east": {"texture": "#lamp"}, "west": {"texture": "#lamp"}, "up": {"texture": "#lamp"}, "down": {"texture": "#lamp"} } },
-    { "from": [5, 13, 5], "to": [11, 16, 11], "faces": { "north": {"texture": "#lamp"}, "south": {"texture": "#lamp"}, "east": {"texture": "#lamp"}, "west": {"texture": "#lamp"}, "up": {"texture": "#lamp"}, "down": {"texture": "#lamp"} } }
-  ]
-}
+{"parent": "block/cube_all", "textures": {"all": "rocket_mod:block/street_lamp_off"}}

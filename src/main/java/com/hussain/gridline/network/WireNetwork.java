@@ -18,9 +18,23 @@ import java.util.List;
 import java.util.Set;
 
 public class WireNetwork extends SavedData {
-    public record WireLink(BlockPos a, BlockPos b) {}
+    public static final class WireLink {
+        private final BlockPos a;
+        private final BlockPos b;
+        private final int tier;
 
-    private static final String DATA_NAME = "rocket_mod_wires";
+        public WireLink(BlockPos a, BlockPos b, int tier) {
+            this.a = a;
+            this.b = b;
+            this.tier = tier;
+        }
+
+        public BlockPos a() { return a; }
+        public BlockPos b() { return b; }
+        public int tier() { return tier; }
+    }
+
+    private static final String DATA_NAME = "rocket_mod_wires_v4";
     private final List<WireLink> links = new ArrayList<>();
     private static final List<WireLink> CLIENT_LINKS = new ArrayList<>();
 
@@ -34,13 +48,12 @@ public class WireNetwork extends SavedData {
         return level.getDataStorage().computeIfAbsent(WireNetwork::load, WireNetwork::new, DATA_NAME);
     }
 
-    public static List<WireLink> getClientLinks() {
-        return CLIENT_LINKS;
-    }
-
+    public static List<WireLink> getClientLinks() { return CLIENT_LINKS; }
     public static void setClientLinks(List<WireLink> newLinks) {
         CLIENT_LINKS.clear();
-        CLIENT_LINKS.addAll(newLinks);
+        if (newLinks != null) {
+            CLIENT_LINKS.addAll(newLinks);
+        }
     }
 
     public static WireNetwork load(CompoundTag tag) {
@@ -50,7 +63,8 @@ public class WireNetwork extends SavedData {
             CompoundTag c = list.getCompound(i);
             BlockPos a = new BlockPos(c.getInt("ax"), c.getInt("ay"), c.getInt("az"));
             BlockPos b = new BlockPos(c.getInt("bx"), c.getInt("by"), c.getInt("bz"));
-            net.links.add(new WireLink(a, b));
+            int tier = c.contains("tier") ? c.getInt("tier") : 1;
+            net.links.add(new WireLink(a, b, tier));
         }
         return net;
     }
@@ -62,24 +76,31 @@ public class WireNetwork extends SavedData {
             CompoundTag c = new CompoundTag();
             c.putInt("ax", l.a.getX()); c.putInt("ay", l.a.getY()); c.putInt("az", l.a.getZ());
             c.putInt("bx", l.b.getX()); c.putInt("by", l.b.getY()); c.putInt("bz", l.b.getZ());
+            c.putInt("tier", l.tier);
             list.add(c);
         }
         tag.put("links", list);
         return tag;
     }
 
-    public void addLink(ServerLevel level, BlockPos a, BlockPos b) {
+    public void addLink(ServerLevel level, BlockPos a, BlockPos b, int tier) {
         if (a.equals(b)) return;
         for (WireLink l : links) {
             if ((l.a.equals(a) && l.b.equals(b)) || (l.a.equals(b) && l.b.equals(a))) return;
         }
-        links.add(new WireLink(a, b));
+        links.add(new WireLink(a, b, tier));
         setDirty();
+        setClientLinks(links);
     }
 
-    public List<WireLink> getLinks() {
-        return Collections.unmodifiableList(links);
+    public void removeLinksAt(ServerLevel level, BlockPos pos) {
+        if (links.removeIf(l -> l.a.equals(pos) || l.b.equals(pos))) {
+            setDirty();
+            setClientLinks(links);
+        }
     }
+
+    public List<WireLink> getLinks() { return Collections.unmodifiableList(links); }
 
     public boolean isConnectedToGenerator(Level level, BlockPos target, int maxHops) {
         Set<BlockPos> visited = new HashSet<>();
@@ -89,18 +110,14 @@ public class WireNetwork extends SavedData {
 
         while (!q.isEmpty()) {
             Node cur = q.poll();
-            BlockPos pos = cur.pos;
-            int hops = cur.hops;
-            if (level.getBlockEntity(pos) instanceof GeneratorBlockEntity gen && gen.hasPower()) {
+            if (level.getBlockEntity(cur.pos) instanceof GeneratorBlockEntity gen && gen.consumeEnergy(1)) {
                 return true;
             }
-            if (hops >= maxHops) continue;
+            if (cur.hops >= maxHops) continue;
             for (WireLink l : links) {
-                BlockPos next = null;
-                if (l.a.equals(pos)) next = l.b;
-                else if (l.b.equals(pos)) next = l.a;
+                BlockPos next = l.a.equals(cur.pos) ? l.b : (l.b.equals(cur.pos) ? l.a : null);
                 if (next != null && visited.add(next)) {
-                    q.add(new Node(next, hops + 1));
+                    q.add(new Node(next, cur.hops + 1));
                 }
             }
         }
