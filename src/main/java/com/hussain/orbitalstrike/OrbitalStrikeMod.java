@@ -61,7 +61,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-@Mod(OrbitalStrikeMod.MOD_ID)
+// @Mod(OrbitalStrikeMod.MOD_ID) // disabled for GridLine MVP
 public class OrbitalStrikeMod {
     public static final String MOD_ID = "orbital_strike";
 

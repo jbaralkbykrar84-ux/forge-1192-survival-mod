@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "lit=false": { "model": "rocket_mod:block/street_lamp_off" },
+    "lit=true":  { "model": "rocket_mod:block/street_lamp_on" }
+  }
+}
