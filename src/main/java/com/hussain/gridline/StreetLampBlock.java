@@ -30,6 +30,14 @@ public class StreetLampBlock extends Block {
     }
 
     @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (!state.is(newState.getBlock()) && !level.isClientSide && level instanceof ServerLevel sl) {
+            WireNetwork.get(sl).removeLinksAt(sl, pos);
+        }
+        super.onRemove(state, level, pos, newState, isMoving);
+    }
+
+    @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         boolean powered = WireNetwork.get(level).isConnectedToGenerator(level, pos, 16);
         if (state.getValue(LIT) != powered) {

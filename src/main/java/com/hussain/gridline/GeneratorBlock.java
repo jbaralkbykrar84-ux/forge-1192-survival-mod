@@ -1,7 +1,9 @@
 package com.hussain.gridline;
 
 import com.hussain.gridline.blockentity.GeneratorBlockEntity;
+import com.hussain.gridline.network.WireNetwork;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -18,14 +20,17 @@ import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
 public class GeneratorBlock extends BaseEntityBlock {
-    public GeneratorBlock(Properties properties) {
+    private final int maxAmps;
+
+    public GeneratorBlock(Properties properties, int maxAmps) {
         super(properties);
+        this.maxAmps = maxAmps;
     }
 
+    public int getMaxAmps() { return maxAmps; }
+
     @Override
-    public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
-    }
+    public RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
@@ -35,6 +40,14 @@ public class GeneratorBlock extends BaseEntityBlock {
             NetworkHooks.openScreen(sp, gen, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (!state.is(newState.getBlock()) && !level.isClientSide && level instanceof ServerLevel sl) {
+            WireNetwork.get(sl).removeLinksAt(sl, pos);
+        }
+        super.onRemove(state, level, pos, newState, isMoving);
     }
 
     @Nullable

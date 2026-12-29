@@ -18,7 +18,7 @@ import net.minecraftforge.fml.common.Mod;
 public class WireRenderer {
     @SubscribeEvent
     public static void onRenderStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
 
@@ -32,18 +32,22 @@ public class WireRenderer {
         Matrix4f mat = pose.last().pose();
 
         for (WireNetwork.WireLink link : WireNetwork.getClientLinks()) {
-            Vec3 p1 = Vec3.atCenterOf(link.a()).add(0, 0.35, 0);
-            Vec3 p2 = Vec3.atCenterOf(link.b()).add(0, 0.35, 0);
-            int segments = 16;
-            double dist = p1.distanceTo(p2);
-            double sag = Math.min(2.2, dist * 0.12);
+            Vec3 p1 = Vec3.atCenterOf(link.a()).add(0, 0.45, 0);
+            Vec3 p2 = Vec3.atCenterOf(link.b()).add(0, 0.45, 0);
+            int segments = 20;
+            double sag = Math.min(2.0, p1.distanceTo(p2) * 0.12);
+            int r = link.tier() >= 2 ? 255 : 230;
+            int g = link.tier() >= 2 ? 150 : 195;
+            int b = link.tier() >= 2 ? 50 : 60;
 
             Vec3 prev = p1;
             for (int i = 1; i <= segments; i++) {
                 double t = i / (double) segments;
                 double drop = 4.0 * sag * t * (1.0 - t);
                 Vec3 cur = p1.lerp(p2, t).subtract(0, drop, 0);
-                drawLine(vc, mat, prev, cur);
+                for (float off : new float[]{-0.04f, 0f, 0.04f}) {
+                    drawLine(vc, mat, prev.add(0, off, 0), cur.add(0, off, 0), r, g, b);
+                }
                 prev = cur;
             }
         }
@@ -52,8 +56,8 @@ public class WireRenderer {
         buffers.endBatch(RenderType.lines());
     }
 
-    private static void drawLine(VertexConsumer vc, Matrix4f mat, Vec3 a, Vec3 b) {
-        vc.vertex(mat, (float) a.x, (float) a.y, (float) a.z).color(30, 30, 34, 255).normal(0, 1, 0).endVertex();
-        vc.vertex(mat, (float) b.x, (float) b.y, (float) b.z).color(30, 30, 34, 255).normal(0, 1, 0).endVertex();
+    private static void drawLine(VertexConsumer vc, Matrix4f mat, Vec3 a, Vec3 b, int r, int g, int bl) {
+        vc.vertex(mat, (float) a.x, (float) a.y, (float) a.z).color(r, g, bl, 255).normal(0, 1, 0).endVertex();
+        vc.vertex(mat, (float) b.x, (float) b.y, (float) b.z).color(r, g, bl, 255).normal(0, 1, 0).endVertex();
     }
 }

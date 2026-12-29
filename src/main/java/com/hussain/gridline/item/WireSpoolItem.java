@@ -13,8 +13,11 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 public class WireSpoolItem extends Item {
-    public WireSpoolItem(Properties properties) {
+    private final int tier;
+
+    public WireSpoolItem(Properties properties, int tier) {
         super(properties);
+        this.tier = tier;
     }
 
     @Override
@@ -36,12 +39,11 @@ public class WireSpoolItem extends Item {
             BlockPos start = new BlockPos(tag.getInt("StartX"), tag.getInt("StartY"), tag.getInt("StartZ"));
             double dist = Math.sqrt(pos.distSqr(start));
             tag.remove("StartX"); tag.remove("StartY"); tag.remove("StartZ");
-            if (dist > 28.0) {
-                player.sendSystemMessage(Component.literal("Wire too long (" + (int) dist + "m, max 28m)"));
+            double maxDist = tier >= 2 ? 40.0 : 24.0;
+            if (dist > maxDist) {
+                player.sendSystemMessage(Component.literal("Wire too long (" + (int) dist + "m, max " + (int) maxDist + "m)"));
             } else {
-                WireNetwork net = WireNetwork.get(sl);
-                net.addLink(sl, start, pos);
-                WireNetwork.setClientLinks(net.getLinks()); // تحديث محلي للسيرفر المدمج (Singleplayer)
+                WireNetwork.get(sl).addLink(sl, start, pos, tier);
                 player.sendSystemMessage(Component.literal("Connected wire (" + (int) dist + "m)"));
             }
         }
