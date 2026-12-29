@@ -1,5 +1,7 @@
 {
+  "itemGroup.gridline_tab": "GridLine Power",
   "block.rocket_mod.generator": "Generator",
   "block.rocket_mod.utility_pole": "Utility Pole",
-  "block.rocket_mod.street_lamp": "Street Lamp"
+  "block.rocket_mod.street_lamp": "Street Lamp",
+  "item.rocket_mod.wire_spool": "Wire Spool"
 }
