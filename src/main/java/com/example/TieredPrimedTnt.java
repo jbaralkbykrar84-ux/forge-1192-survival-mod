@@ -16,8 +16,8 @@ public class TieredPrimedTnt extends PrimedTnt {
         super(type, level);
     }
 
-    public TieredPrimedTnt(EntityType<? extends PrimedTnt> type, Level level, double x, double y, double z, @Nullable LivingEntity owner, float radius) {
-        this(type, level);
+    public TieredPrimedTnt(Level level, double x, double y, double z, @Nullable LivingEntity owner, float radius) {
+        this(TieredTNT.PRIMED_TNT.get(), level);
         this.setPos(x, y, z);
         double angle = level.random.nextDouble() * (Math.PI * 2.0D);
         this.setDeltaMovement(-Math.sin(angle) * 0.02D, 0.2D, -Math.cos(angle) * 0.02D);
