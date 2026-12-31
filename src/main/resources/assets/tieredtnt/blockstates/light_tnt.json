@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "tieredtnt:block/light_tnt"
+    }
+  }
+}

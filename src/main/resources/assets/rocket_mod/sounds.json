@@ -1,0 +1,8 @@
+{
+  "generator_start": {
+    "subtitle": "Generator powers on",
+    "sounds": [
+      { "name": "rocket_mod:gen_start", "stream": false }
+    ]
+  }
+}

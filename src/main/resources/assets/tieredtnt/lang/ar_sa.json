@@ -1,0 +1,22 @@
+{
+  "block.tieredtnt.tiny_tnt": "TNT الصغير",
+  "item.tieredtnt.tiny_tnt": "TNT الصغير",
+  "block.tieredtnt.weak_tnt": "TNT الضعيف",
+  "item.tieredtnt.weak_tnt": "TNT الضعيف",
+  "block.tieredtnt.light_tnt": "TNT الخفيف",
+  "item.tieredtnt.light_tnt": "TNT الخفيف",
+  "block.tieredtnt.normal_plus_tnt": "TNT المحسّن",
+  "item.tieredtnt.normal_plus_tnt": "TNT المحسّن",
+  "block.tieredtnt.strong_tnt": "TNT القوي",
+  "item.tieredtnt.strong_tnt": "TNT القوي",
+  "block.tieredtnt.mega_tnt": "ميغا TNT",
+  "item.tieredtnt.mega_tnt": "ميغا TNT",
+  "block.tieredtnt.giga_tnt": "غيغا TNT",
+  "item.tieredtnt.giga_tnt": "غيغا TNT",
+  "block.tieredtnt.nuclear_tnt": "TNT النووي",
+  "item.tieredtnt.nuclear_tnt": "TNT النووي",
+  "block.tieredtnt.planet_tnt": "TNT الكوكبي",
+  "item.tieredtnt.planet_tnt": "TNT الكوكبي",
+  "block.tieredtnt.cosmic_tnt": "TNT الكوني",
+  "item.tieredtnt.cosmic_tnt": "TNT الكوني"
+}
